@@ -1,6 +1,6 @@
 # PomboCatch — Jogo de Reflexos
 
-**Integrante:** [Seu nome]
+**Integrante:** Henrique Dannenberg Cardoso
 
 ## Objetivo
 
