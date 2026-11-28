@@ -1,0 +1,281 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0 16px;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
+    background-color: #f8f5f5;
+}
+
+.cabecalho {
+    padding: 26px 12px 12px;
+}
+
+.cabecalho h1 {
+    margin: 0 0 6px;
+}
+
+.cabecalho p {
+    margin: 0;
+    color: #555;
+}
+
+.conteudo-principal {
+    width: min(100%, 1050px);
+    margin: 0 auto;
+}
+
+.secao-jogo,
+.secao-aves {
+    margin: 20px auto;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.secao-jogo>h2 {
+    margin-top: 0;
+}
+
+#tempo-tela {
+    margin: 10px 0;
+}
+
+.placar-container {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.placar-container h2 {
+    margin: 5px 0;
+}
+
+.controles-jogo {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.botao {
+    cursor: pointer;
+    padding: 10px 20px;
+    font-size: 16px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+    background-color: #007bff;
+    color: white;
+    font-weight: bold;
+}
+
+.botao:hover {
+    background-color: #0056b3;
+}
+
+.botao:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+#caixa {
+    width: min(300px, 100%);
+    aspect-ratio: 1 / 1;
+    border: 4px solid #333;
+    margin: 10px auto;
+    position: relative;
+    background-color: #eee;
+    transition: box-shadow 0.2s;
+    cursor: crosshair;
+    border-radius: 10px;
+}
+
+#alvo {
+    width: 55px;
+    height: 55px;
+    position: absolute;
+    display: none;
+    cursor: pointer;
+    background-image: url('alvo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    filter: drop-shadow(2px 4px 4px rgba(0, 0, 0, 0.4));
+}
+
+#placar-erros {
+    color: red;
+}
+
+#resultado {
+    display: none;
+    margin: 10px auto 0;
+    padding: 15px;
+    border: 2px solid green;
+    background-color: #e0ffe0;
+    width: min(334px, 100%);
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+#resultado h2 {
+    margin-top: 0;
+}
+
+.cabecalho-secao-aves h2 {
+    margin: 0 0 6px;
+}
+
+.cabecalho-secao-aves p {
+    margin: 0 0 20px;
+    color: #555;
+}
+
+.form-pesquisa-aves {
+    width: min(100%, 650px);
+    margin: 0 auto;
+    text-align: left;
+}
+
+.form-pesquisa-aves label {
+    display: block;
+    margin: 0 0 7px;
+    font-weight: bold;
+}
+
+.linha-pesquisa {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.linha-pesquisa input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 12px;
+    font-size: 16px;
+    border: 1px solid #aaa;
+    border-radius: 5px;
+}
+
+.linha-pesquisa .botao {
+    margin: 0;
+}
+
+.mensagem-busca {
+    min-height: 24px;
+    margin: 18px 0;
+    color: #555;
+}
+
+.mensagem-busca.carregando {
+    color: #0756a6;
+}
+
+.mensagem-busca.erro {
+    color: #b42318;
+}
+
+.mensagem-busca.sucesso {
+    color: #16713b;
+}
+
+.mensagem-busca.sem-resultados {
+    color: #8a5a00;
+}
+
+.lista-aves {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    text-align: left;
+}
+
+.cartao-ave {
+    overflow: hidden;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.cartao-ave img {
+    display: block;
+    width: 100%;
+    height: 190px;
+    object-fit: contain;
+    object-position: center;
+    background: #f0f0f0;
+}
+
+.conteudo-cartao-ave p {
+    margin: 0 0 14px;
+    color: #555;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+}
+
+.conteudo-cartao-ave h3 {
+    margin: 0 0 8px;
+}
+
+.conteudo-cartao-ave p {
+    margin: 0 0 14px;
+    color: #555;
+    line-height: 1.45;
+}
+
+.conteudo-cartao-ave a {
+    margin-top: auto;
+    color: #0756a6;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.conteudo-cartao-ave a:hover {
+    text-decoration: underline;
+}
+
+.rodape {
+    padding: 8px 12px 24px;
+    color: #666;
+    font-size: 13px;
+}
+
+@media (max-width: 560px) {
+    body {
+        padding: 0 10px;
+    }
+
+    .secao-jogo,
+    .secao-aves {
+        padding: 16px 12px;
+    }
+
+    .linha-pesquisa {
+        flex-direction: column;
+    }
+
+    .linha-pesquisa .botao {
+        width: 100%;
+    }
+
+    .placar-container {
+        gap: 10px;
+    }
+}
