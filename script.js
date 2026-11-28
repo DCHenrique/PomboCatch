@@ -311,7 +311,8 @@ async function buscarDadosComplementares(paginas) {
         pageids: paginas.map(function (pagina) {
             return pagina.id;
         }).join("|"),
-        prop: "pageimages|extracts",
+        prop: "pageimages|extracts|categories",
+        cllimit: "max",
         piprop: "thumbnail",
         pithumbsize: String(CONFIGURACAO_API.tamanhoMiniatura),
         exintro: "1",
@@ -339,16 +340,12 @@ async function buscarDadosComplementares(paginas) {
 
 // A busca por categoria ainda pode encontrar artigos que apenas mencionam aves.
 // Este filtro remove casos claramente não relacionados, como filmes, personagens e mitologia.
-function resultadoPareceSerSobreAve(pagina, dadosComplementares) {
-    const texto = [
-        pagina.title,
-        pagina.description || "",
-        dadosComplementares.extract || ""
-    ].join(" ").toLocaleLowerCase("pt-BR");
+function resultadoPareceSerSobreAve(dadosComplementares) {
+    const categorias = dadosComplementares.categories || [];
 
-    const assuntosNaoRelacionados = /\b(desambigua[cç][ãa]o|divindade|mitologia|filme|personagem|ator|atriz|cantor|cantora|[áa]lbum|banda|can[cç][ãa]o|romance|livro|jogo eletr[oô]nico|cidade|munic[ií]pio|empresa|marca)\b/i;
-
-    return !assuntosNaoRelacionados.test(texto);
+    return categorias.some(function (categoria) {
+        return /\baves?\b/i.test(categoria.title);
+    });
 }
 
 // FUNÇÃO ASSÍNCRONA: consulta a API e utiliza os dados recebidos na página.
@@ -401,7 +398,7 @@ async function pesquisarAves(termo) {
         // Remove artigos claramente fora do assunto e transforma os demais em objetos Ave.
         const paginasRelevantes = dados.pages.filter(function (pagina) {
             const complemento = dadosComplementares[String(pagina.id)] || {};
-            return resultadoPareceSerSobreAve(pagina, complemento);
+            return resultadoPareceSerSobreAve(complemento);
         });
 
         estadoBusca.resultados = paginasRelevantes.map(function (pagina) {
