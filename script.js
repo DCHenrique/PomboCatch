@@ -4,16 +4,16 @@
 
 const metaPontos = 10;
 
-let alvo = document.getElementById("alvo");
-let caixa = document.getElementById("caixa");
-let placar = document.getElementById("placar");
-let placarErros = document.getElementById("placar-erros");
-let tempoTela = document.getElementById("tempo-tela");
-let divResultado = document.getElementById("resultado");
+const alvo = document.getElementById("alvo");
+const caixa = document.getElementById("caixa");
+const placar = document.getElementById("placar");
+const placarErros = document.getElementById("placar-erros");
+const tempoTela = document.getElementById("tempo-tela");
+const divResultado = document.getElementById("resultado");
 
-let resTempo = document.getElementById("res-tempo");
-let resErros = document.getElementById("res-erros");
-let resPrecisao = document.getElementById("res-precisao");
+const resTempo = document.getElementById("res-tempo");
+const resErros = document.getElementById("res-erros");
+const resPrecisao = document.getElementById("res-precisao");
 
 let pontos = 0;
 let erros = 0;
@@ -34,8 +34,8 @@ function moverBolinha(foiPorTempo) {
 
     jaErrouNessaRodada = false;
 
-    let x = Math.floor(Math.random() * 250);
-    let y = Math.floor(Math.random() * 250);
+    const x = Math.floor(Math.random() * 250);
+    const y = Math.floor(Math.random() * 250);
 
     alvo.style.left = `${x}px`;
     alvo.style.top = `${y}px`;
@@ -50,7 +50,7 @@ function brilharCaixa() {
 }
 
 function atualizarCronometro() {
-    let tempoAtual = (Date.now() - horaInicio) / 1000;
+    const tempoAtual = (Date.now() - horaInicio) / 1000;
     tempoTela.innerText = `Tempo: ${tempoAtual.toFixed(1)}s`;
 }
 
@@ -59,8 +59,8 @@ function finalizarJogo() {
     caixa.style.display = "none";
     divResultado.style.display = "block";
 
-    let tempoTotal = (Date.now() - horaInicio) / 1000;
-    let totalCliques = pontos + erros;
+    const tempoTotal = (Date.now() - horaInicio) / 1000;
+    const totalCliques = pontos + erros;
     let precisao = 0;
 
     if (totalCliques > 0) {
@@ -195,7 +195,6 @@ alvo.addEventListener("keydown", function (event) {
     }
 });
 
-
 // =========================================================
 // PARTE 2 — PESQUISA DE AVES COM A API DA WIKIPÉDIA
 // Esta parte foi adicionada para o trabalho de DFE3.
@@ -213,9 +212,7 @@ const CONFIGURACAO_API = {
 // OBJETO LITERAL 2: guarda o estado atual da pesquisa.
 const estadoBusca = {
     carregando: false,
-    termoAtual: "",
-    resultados: [],
-    erro: null
+    resultados: []
 };
 
 // Referências aos elementos HTML da seção de pesquisa.
@@ -228,7 +225,6 @@ const listaAves = document.getElementById("lista-aves");
 // CLASSE: representa uma ave retornada pela API.
 class Ave {
     constructor(dados, dadosComplementares = {}) {
-        this.id = dados.id;
         this.titulo = dados.title;
         this.chave = dados.key;
         this.descricao = dadosComplementares.extract ||
@@ -329,13 +325,7 @@ async function buscarDadosComplementares(paginas) {
 
     const dados = await resposta.json();
 
-    console.log("SEGUNDA API - DADOS COMPLEMENTARES");
-    console.log(dados);
-    console.log(dados.query.pages);
-
     return dados.query && dados.query.pages ? dados.query.pages : {};
-
-
 }
 
 // A busca por categoria ainda pode encontrar artigos que apenas mencionam aves.
@@ -351,11 +341,9 @@ function resultadoPareceSerSobreAve(dadosComplementares) {
 // FUNÇÃO ASSÍNCRONA: consulta a API e utiliza os dados recebidos na página.
 async function pesquisarAves(termo) {
     estadoBusca.carregando = true;
-    estadoBusca.termoAtual = termo;
     estadoBusca.resultados = [];
-    estadoBusca.erro = null;
 
-    botaoPesquisarAves.disabled = true;
+    botaoPesquisarAves.disabled = estadoBusca.carregando;
     listaAves.replaceChildren();
     mostrarMensagemBusca(`Pesquisando aves relacionadas a "${termo}"...`, "carregando");
 
@@ -375,10 +363,6 @@ async function pesquisarAves(termo) {
         }
 
         const dados = await resposta.json();
-
-        console.log("PRIMEIRA API - PESQUISA");
-        console.log(dados);
-        console.log(dados.pages);
 
         if (!Array.isArray(dados.pages)) {
             throw new Error("A resposta da API veio em um formato inesperado.");
@@ -428,19 +412,18 @@ async function pesquisarAves(termo) {
         );
     } catch (erro) {
         console.error("Erro ao pesquisar aves:", erro);
-        estadoBusca.erro = erro.message;
         mostrarMensagemBusca(
             "Não foi possível consultar a Wikipédia. Verifique sua conexão e tente novamente.",
             "erro"
         );
     } finally {
         estadoBusca.carregando = false;
-        botaoPesquisarAves.disabled = false;
+        botaoPesquisarAves.disabled = estadoBusca.carregando;
     }
 }
 
 // EVENTO: quando o formulário é enviado, iniciamos a pesquisa.
-formularioAves.addEventListener("submit", async function (event) {
+formularioAves.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const termo = campoPesquisaAves.value.trim();
@@ -451,5 +434,5 @@ formularioAves.addEventListener("submit", async function (event) {
         return;
     }
 
-    await pesquisarAves(termo);
+    pesquisarAves(termo);
 });
