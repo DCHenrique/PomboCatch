@@ -1,51 +1,106 @@
 # PomboCatch
 
-**Henrique Dannenberg Cardoso — TSI / IFSUL — DFE3 e DB2**
+**Integrante:** Henrique Dannenberg Cardoso — TSI / IFSUL — DFE3 e DB2
 
-Jogo de reflexos em HTML, CSS e JavaScript, integrado a Java 21, Spring Boot, Spring Data JPA e MariaDB. Inclui CRUD de jogadores, relacionamento 1:N com partidas, salvamento aos 10 pontos, histórico, ranking, exportação JSON e pesquisa de aves na Wikipédia.
+## Objetivo e tecnologias
 
-## Executar no laboratório
+Jogo de reflexos em que o jogador precisa acertar o pombo 10 vezes. O projeto também permite pesquisar aves na Wikipédia e guardar resultados em MariaDB.
 
-1. Tenha **JDK 21**, IntelliJ IDEA e **MariaDB**. Inicie o MariaDB e crie o banco uma única vez, se ainda não existir:
+Tecnologias: HTML, CSS, JavaScript, Java 21, Spring Boot, Spring Data JPA e MariaDB. Sem frameworks no front-end e sem dependências adicionais para o debloat.
+
+## Executar
+
+1. Inicie o MariaDB. Se o banco ainda não existir, execute:
    ```sql
    CREATE DATABASE IF NOT EXISTS pombocatch CHARACTER SET utf8mb4;
    ```
-2. Abra `backend/pombocatch-api/pom.xml` como projeto Maven no IntelliJ e configure o SDK como Java 21. Aguarde o Maven carregar as dependências (precisa de internet na primeira execução).
-3. Na configuração de execução de `PombocatchApiApplication`, em **Environment variables**, informe `DB_USERNAME` e `DB_PASSWORD` conforme o computador. Os padrões são usuário `root` e senha vazia. Para outro host, porta ou banco, informe também `DB_URL` (ex.: `jdbc:mysql://localhost:3306/pombocatch`). O driver MySQL existente foi mantido para a instalação atual do MariaDB. Não salve senhas no repositório.
-4. Execute `PombocatchApiApplication` e acesse **http://localhost:8080**. O Hibernate mantém `ddl-auto=update`, criando/atualizando as tabelas sem configuração de recriação do banco.
+2. Abra `backend/pombocatch-api/pom.xml` no IntelliJ, selecione o **JDK 21** e aguarde as dependências Maven.
+3. Na configuração de execução de `PombocatchApiApplication`, informe as variáveis de ambiente conforme o computador:
 
-Não é necessário Live Server, Python ou Apache. Como alternativa ao IntelliJ, na pasta do back-end use `.\mvnw.cmd spring-boot:run` (Windows) ou `./mvnw spring-boot:run` (Linux/macOS).
+   | Variável | Padrão |
+   |---|---|
+   | `DB_URL` | `jdbc:mysql://localhost:3306/pombocatch` |
+   | `DB_USERNAME` | `root` |
+   | `DB_PASSWORD` | senha vazia |
 
-## Organização e versão DFE3
+   O driver MySQL existente foi mantido para conectar ao MariaDB atual. Não coloque senhas pessoais nos arquivos do projeto.
+4. Execute `PombocatchApiApplication` e abra **http://localhost:8080**. Se houver uma execução anterior usando a porta, encerre-a antes de iniciar a nova.
 
-- `backend/pombocatch-api/src/main/resources/static/`: única versão integrada do front-end, servida pelo Spring Boot. `api.js` utiliza `/api`, na mesma origem, sem CORS adicional.
-- `backend/pombocatch-api/src/main/java/`: controllers, DTOs, services, repositories, entidades e tratamento de erros.
-- `backend/pombocatch-api/src/main/resources/application.properties`: conexão configurável por `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
-- `index.html`, `style.css`, `script.js` e `alvo.png` na raiz: **entrega original e independente de DFE3**, mantida para o GitHub Pages, com a lógica original preservada e comentários simplificados. São mantidos somente para essa publicação; alterações da versão integrada devem ser feitas em `static/`. GitHub Pages não executa Java nem MariaDB.
+O Spring Boot serve o front-end de `src/main/resources/static/` e a API na mesma origem. Não precisa de outro servidor. O Hibernate mantém `ddl-auto=update`; não há recriação automática do banco. Para executar pelo terminal do back-end: `.\mvnw.cmd spring-boot:run` no Windows ou `./mvnw spring-boot:run` no Linux/macOS. A primeira execução do Maven precisa de internet.
 
-## Uso e regras
+A raiz mantém `index.html`, `style.css`, `script.js` e `alvo.png` da versão **independente de DFE3**, publicada no GitHub Pages. Ela não depende do Java nem do banco. A versão integrada fica somente em `static/`.
 
-Cadastre e selecione um jogador antes de iniciar. Aos 10 pontos, o jogo envia pontos, erros e tempo em segundos; a precisão é calculada no back-end. Pausas não contam no tempo e reinícios antes da conclusão não registram partidas. Cada conclusão faz uma única tentativa de envio. Os controles de jogadores ficam bloqueados durante a partida (inclusive pausa) e o salvamento. Espaço inicia/pausa e R reinicia, respeitando o foco em campos e controles.
+## Funcionalidades e organização
 
-O histórico acompanha a seleção e o salvamento. O ranking mostra a melhor partida de cada jogador, ordenada por precisão decrescente, tempo crescente e ID da partida como desempate final; atualiza após salvamento e alterações de cadastro, ou pelo botão de atualização. **Exportar histórico JSON** baixa `partidas.json` do jogador selecionado. Ao excluir um jogador, todas as suas partidas também são excluídas na mesma transação, usando o cascade do JPA.
+- Cadastro, listagem, edição, seleção e exclusão de jogadores
+- Partida com pontos, erros, cronômetro, pausa e reinício; Espaço inicia/pausa e R reinicia, respeitando o foco em campos e controles
+- Salvamento automático ao atingir 10 pontos; partidas incompletas não são salvas e cada conclusão faz uma única tentativa de envio
+- Histórico do jogador, ranking da melhor partida de cada jogador e download do histórico em `partidas.json`
+- Pesquisa em português com imagens, descrições e links para a Wikipédia
 
-A pesquisa de aves utiliza a Wikimedia REST API e a Action API, com filtro de categoria, imagens e resumo dos artigos. Essa consulta depende de internet; os recursos locais dependem apenas do Spring Boot e do MariaDB.
+São **7 arquivos Java principais**: aplicação, 2 controllers, 2 entidades e 2 repositories. Os controllers validam os dados e acessam os repositories diretamente. Pequenos records dentro dos controllers delimitam os campos recebidos e os resultados das partidas.
 
-| Recurso | Endpoint |
-|---|---|
-| CRUD de jogadores | `/api/jogadores` e `/api/jogadores/{id}` |
-| Registrar/consultar partidas | `/api/jogadores/{id}/partidas` |
-| Ranking | `/api/ranking` |
-| Exportar JSON | `/api/jogadores/{id}/partidas/exportar` |
+No front-end integrado, `api.js` contém somente `requisicao`, `jogadores.js` cuida do cadastro e das tabelas e `script.js` contém o jogo e a pesquisa de aves. Os controles de jogadores e atualização manual das tabelas são bloqueados durante operações e partidas, inclusive na pausa; isso evita trocas de jogador e consultas sobrepostas sem contadores de requisições.
 
-## Verificação antes da apresentação
+### Entidades e regras
 
-- Com dados de teste, conferir cadastro, edição, seleção e exclusão de jogadores com e sem partidas; confirmar a exclusão das partidas relacionadas e a atualização da lista, do histórico e do ranking.
-- Concluir uma partida e conferir registro único, precisão, tempo, histórico e ranking com dados reais.
-- Pausar, retomar e reiniciar usando botões e atalhos; conferir bloqueios e ausência de registro de partidas incompletas.
-- Exportar históricos de jogadores distintos, incluindo um sem partidas, e abrir o JSON baixado.
-- Conferir ranking com empates, mensagens com servidor indisponível, layout em tela pequena e pesquisa de aves.
+`Jogador` possui nome, e-mail e data de cadastro. `Partida` possui data, pontos, erros, tempo e precisão. O relacionamento é **1 jogador para N partidas**, com chave estrangeira em `partidas`. `CascadeType.REMOVE` exclui as partidas junto com o jogador, dentro de uma transação. O banco existente e seus nomes de tabelas e campos foram preservados.
 
-## Requisitos acadêmicos
+O back-end exige nome e e-mail, limita seus tamanhos e recusa e-mails duplicados. Só aceita partidas com exatamente 10 pontos, erros não negativos e tempo finito maior que zero. Calcula `pontos * 100.0 / (pontos + erros)`. IDs, datas, relacionamentos e precisão não são copiados da requisição. A coleção de partidas do jogador não é serializada; o resultado das partidas é montado durante a transação, mantendo `open-in-view=false`.
 
-HTML semântico, CSS responsivo, eventos, DOM, objetos literais (`api`, configurações e estado de busca), classe `Ave`, métodos, `fetch`, `async/await` e tratamento de erros estão no front-end. Entidades `Jogador` e `Partida`, relacionamento 1:N, persistência JPA e regras de negócio estão no back-end.
+O ranking ordena por maior precisão, menor tempo e ID da partida como desempate final. Um conjunto de IDs permite incluir somente a primeira (melhor) partida de cada jogador. Erros de validação usam HTTP 400, e-mail duplicado 409 e jogador inexistente 404; a interface lê `detail` da resposta nativa do Spring, sem stack traces ou detalhes do banco.
+
+### Endpoints
+
+| Método | Caminho após `/api` | Uso |
+|---|---|---|
+| GET / POST | `/jogadores` | listar / cadastrar |
+| PUT / DELETE | `/jogadores/{id}` | editar / excluir com partidas |
+| GET / POST | `/jogadores/{id}/partidas` | histórico / registrar conclusão |
+| GET | `/ranking` | melhor partida de cada jogador |
+| GET | `/jogadores/{id}/partidas/exportar` | baixar JSON |
+
+### API pública
+
+A pesquisa usa a **MediaWiki Action API da Wikipédia em português**, pública e gratuita: `https://pt.wikipedia.org/w/api.php`. Uma consulta com `generator=search` e `prop=pageimages|extracts` busca resultados, imagens e resumos. O filtro `deepcategory:Aves` restringe a busca ao tema; a classificação da Wikipédia pode incluir artigos que apenas mencionam aves. A consulta depende de internet.
+
+Documentação: [busca](https://www.mediawiki.org/wiki/API:Search), [geradores](https://www.mediawiki.org/wiki/API:Query#Generators), [imagens](https://www.mediawiki.org/wiki/Extension:PageImages), [resumos](https://www.mediawiki.org/wiki/Extension:TextExtracts).
+
+## Localização dos requisitos
+
+Os caminhos abaixo são relativos a `backend/pombocatch-api/`, salvo a versão independente na raiz.
+
+| Disciplina | Requisito | Implementação |
+|---|---|---|
+| DFE3 | HTML semântico | `static/index.html`: `header`, `main`, `section`, formulários, tabelas e `footer` |
+| DFE3 | CSS organizado e responsivo | `static/style.css`: grid dos cartões, tabela com rolagem e `@media` |
+| DFE3 | dois objetos literais efetivos | `static/script.js`: `CONFIGURACAO_API` configura a requisição; `estadoBusca` controla carregamento e guarda as aves |
+| DFE3 | classe e método utilizado | `static/script.js`: `Ave` e `criarCartao`, chamados em `pesquisarAves` |
+| DFE3 | selecionar e alterar DOM | `static/script.js`: referências aos elementos e atualização de placar e mensagens |
+| DFE3 | criar e remover DOM | `Ave.criarCartao`, `listaAves.replaceChildren` e remoção de imagens que falham |
+| DFE3 | eventos funcionais | `static/script.js`: cliques, teclado e envio de `formularioAves`; `static/jogadores.js`: formulários e botões |
+| DFE3 | API pública com fetch, async/await e try/catch | `static/script.js`: `pesquisarAves` |
+| DFE3 | carregamento, erro e ausência de resultados | `pesquisarAves`, `carregarHistorico` e `carregarRanking` |
+| DFE3 | HTML, CSS e JS separados | `src/main/resources/static/`; a raiz também mantém a entrega independente |
+| DFE3 | documentação | este README: objetivo, integrante, API, execução e localização dos requisitos |
+| DB2 | entidades e relacionamento 1:N | `entity/Jogador.java` e `entity/Partida.java` |
+| DB2 | persistência real em MariaDB / JPA | `repository/`, anotações das entidades e `application.properties` |
+| DB2 | CRUD e validação de jogadores | `controller/JogadorController.java`: `listar`, `cadastrar`, `atualizar`, `excluir` e `salvar` |
+| DB2 | e-mail único | `JogadorController.salvar`, `JogadorRepository.findByEmail` e coluna `unique` |
+| DB2 | exclusão em cascata e transação | `Jogador.partidas`, `CascadeType.REMOVE` e `@Transactional` nos controllers |
+| DB2 | seleção e bloqueio de jogador | `static/jogadores.js`: `selecionarJogador` e `bloquearJogadores`; `script.js`: `iniciar` |
+| DB2 | partida concluída, erros e tempo válidos | `controller/PartidaController.java`: `registrar` |
+| DB2 | precisão calculada no servidor | `PartidaController.registrar` |
+| DB2 | salvamento automático sem duplicar conclusão | `static/script.js`: `finalizarJogo` pausa antes do envio e bloqueia início/reinício enquanto salva |
+| DB2 | não salvar interrupções e descontar pausa | `static/script.js`: `pausar` acumula tempo; `resetar` limpa a partida sem POST |
+| DB2 | histórico por jogador | `PartidaController.historico`, consulta derivada e `jogadores.js`: `carregarHistorico` |
+| DB2 | ranking e desempates | `PartidaController.ranking`, `PartidaRepository.findAllByOrderByPrecisaoDescTempoTotalAscIdAsc` |
+| DB2 | exportação JSON | `PartidaController.exportar` e botão `btn-exportar-json` em `jogadores.js` |
+
+Na tabela, `static/` abrevia `src/main/resources/static/` e os pacotes Java ficam em `src/main/java/br/edu/ifsul/pombocatch/`. A raiz preserva os mesmos objetos e classe da pesquisa de DFE3 em seu `script.js`. Não foi encontrado enunciado oficial de DB2 adicional nos arquivos fornecidos.
+
+## Validação e limites
+
+Foram executados testes de HTTP e navegador real com um banco MariaDB separado, `pombocatch_debloat_teste_20261129`, para preservar os registros do banco principal. Foram conferidos CRUD, cascade, validações, proteção de campos do servidor, salvamento, histórico, ranking com desempates, exportação, controles do jogo e busca real na Wikipédia. Cada execução de teste deve usar seu próprio banco isolado; não use o banco da apresentação para testes de escrita.
+
+A interface impede envios repetidos da mesma conclusão na página, mas não há repetição automática nem garantia de idempotência entre clientes. Se a conexão cair durante o envio, confira o histórico antes de concluir se houve salvamento. Isso mantém o projeto local simples. Antes da apresentação, confira visualmente o layout no monitor/celular e o download pelo navegador utilizado no laboratório.
