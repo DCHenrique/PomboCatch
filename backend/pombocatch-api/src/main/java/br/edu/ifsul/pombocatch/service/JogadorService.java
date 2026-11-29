@@ -6,7 +6,6 @@ import br.edu.ifsul.pombocatch.exception.ConflitoException;
 import br.edu.ifsul.pombocatch.exception.RecursoNaoEncontradoException;
 import br.edu.ifsul.pombocatch.entity.Jogador;
 import br.edu.ifsul.pombocatch.repository.JogadorRepository;
-import br.edu.ifsul.pombocatch.repository.PartidaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,14 +16,10 @@ import java.util.List;
 public class JogadorService {
 
     private final JogadorRepository jogadorRepository;
-    private final PartidaRepository partidaRepository;
 
-    public JogadorService(
-            JogadorRepository jogadorRepository,
-            PartidaRepository partidaRepository) {
+    public JogadorService(JogadorRepository jogadorRepository) {
 
         this.jogadorRepository = jogadorRepository;
-        this.partidaRepository = partidaRepository;
     }
 
     public List<JogadorResponse> listarTodos() {
@@ -86,12 +81,6 @@ public class JogadorService {
     public void excluir(Long id) {
 
         Jogador jogador = buscarPorId(id);
-
-        if (partidaRepository.existsByJogador_Id(id)) {
-            throw new ConflitoException(
-                    "Não é possível excluir um jogador que possui partidas."
-            );
-        }
 
         jogadorRepository.delete(jogador);
     }

@@ -1,7 +1,3 @@
-// =========================================================
-// PARTE 1 — JOGO POMBOCATCH (código original)
-// =========================================================
-
 const metaPontos = 10;
 
 const alvo = document.getElementById("alvo");
@@ -160,7 +156,7 @@ document.getElementById("btn-pause").addEventListener("click", pausar);
 document.getElementById("btn-reset").addEventListener("click", resetar);
 
 document.addEventListener("keydown", function (event) {
-    // Não captura atalhos enquanto o usuário estiver digitando ou usando controles.
+    // evita ativar os atalhos ao usar campos e controles
     const elementoAtivo = event.target;
     const estaEmElementoInterativo = elementoAtivo instanceof HTMLElement && (
         elementoAtivo.matches(
@@ -187,7 +183,6 @@ document.addEventListener("keydown", function (event) {
     }
 });
 
-// Permite acertar o pombo também pelo teclado quando ele estiver focado.
 alvo.addEventListener("keydown", function (event) {
     if (event.code === "Space" || event.code === "Enter") {
         event.preventDefault();
@@ -195,12 +190,6 @@ alvo.addEventListener("keydown", function (event) {
     }
 });
 
-// =========================================================
-// PARTE 2 — PESQUISA DE AVES COM A API DA WIKIPÉDIA
-// Esta parte foi adicionada para o trabalho de DFE3.
-// =========================================================
-
-// OBJETO LITERAL 1: reúne as configurações das APIs utilizadas.
 const CONFIGURACAO_API = {
     urlPesquisa: "https://pt.wikipedia.org/w/rest.php/v1/search/page",
     urlDetalhes: "https://pt.wikipedia.org/w/api.php",
@@ -209,20 +198,17 @@ const CONFIGURACAO_API = {
     filtroCategoria: "deepcategory:Aves"
 };
 
-// OBJETO LITERAL 2: guarda o estado atual da pesquisa.
 const estadoBusca = {
     carregando: false,
     resultados: []
 };
 
-// Referências aos elementos HTML da seção de pesquisa.
 const formularioAves = document.getElementById("form-pesquisa-aves");
 const campoPesquisaAves = document.getElementById("campo-pesquisa-aves");
 const botaoPesquisarAves = document.getElementById("btn-pesquisar-aves");
 const mensagemBusca = document.getElementById("mensagem-busca");
 const listaAves = document.getElementById("lista-aves");
 
-// CLASSE: representa uma ave retornada pela API.
 class Ave {
     constructor(dados, dadosComplementares = {}) {
         this.titulo = dados.title;
@@ -230,18 +216,16 @@ class Ave {
         this.descricao = dadosComplementares.extract ||
             "Não há uma descrição disponível para este artigo.";
 
-        // Usa a imagem ampliada da Action API, em vez da miniatura de 60 px da busca.
+        // usa a imagem maior para não ampliar a miniatura da busca
         this.imagem = dadosComplementares.thumbnail
             ? dadosComplementares.thumbnail.source
             : null;
     }
 
-    // Método da classe: cria o endereço do artigo correspondente na Wikipédia.
     obterLinkWikipedia() {
         return `https://pt.wikipedia.org/wiki/${encodeURIComponent(this.chave)}`;
     }
 
-    // Método da classe: cria o cartão HTML que representa esta ave.
     criarCartao() {
         const cartao = document.createElement("article");
         cartao.classList.add("cartao-ave");
@@ -253,7 +237,6 @@ class Ave {
             imagem.loading = "lazy";
             imagem.decoding = "async";
 
-            // Se a imagem não carregar, removemos somente a imagem quebrada.
             imagem.addEventListener("error", function () {
                 imagem.remove();
             }, { once: true });
@@ -283,7 +266,6 @@ class Ave {
     }
 }
 
-// Atualiza a mensagem de carregamento, sucesso, erro ou ausência de resultados.
 function mostrarMensagemBusca(texto, tipo = "") {
     mensagemBusca.textContent = texto;
     mensagemBusca.className = "mensagem-busca";
@@ -293,8 +275,6 @@ function mostrarMensagemBusca(texto, tipo = "") {
     }
 }
 
-// Consulta a Action API para obter imagens maiores e um resumo simples dos artigos.
-// A busca principal continua sendo feita pela Wikimedia REST API.
 async function buscarDadosComplementares(paginas) {
     if (paginas.length === 0) {
         return {};
@@ -328,8 +308,7 @@ async function buscarDadosComplementares(paginas) {
     return dados.query && dados.query.pages ? dados.query.pages : {};
 }
 
-// A busca por categoria ainda pode encontrar artigos que apenas mencionam aves.
-// Este filtro remove casos claramente não relacionados, como filmes, personagens e mitologia.
+// o filtro por categoria ainda pode trazer artigos que só mencionam aves
 function resultadoPareceSerSobreAve(dadosComplementares) {
     const categorias = dadosComplementares.categories || [];
 
@@ -338,7 +317,6 @@ function resultadoPareceSerSobreAve(dadosComplementares) {
     });
 }
 
-// FUNÇÃO ASSÍNCRONA: consulta a API e utiliza os dados recebidos na página.
 async function pesquisarAves(termo) {
     estadoBusca.carregando = true;
     estadoBusca.resultados = [];
@@ -348,7 +326,6 @@ async function pesquisarAves(termo) {
     mostrarMensagemBusca(`Pesquisando aves relacionadas a "${termo}"...`, "carregando");
 
     try {
-        // A busca fica restrita à categoria Aves e suas subcategorias.
         const parametros = new URLSearchParams({
             q: `${termo} ${CONFIGURACAO_API.filtroCategoria}`,
             limit: String(CONFIGURACAO_API.limiteResultados)
@@ -357,7 +334,6 @@ async function pesquisarAves(termo) {
         const url = `${CONFIGURACAO_API.urlPesquisa}?${parametros.toString()}`;
         const resposta = await fetch(url);
 
-        // fetch não lança erro automaticamente para respostas HTTP 404 ou 500.
         if (!resposta.ok) {
             throw new Error(`A API respondeu com o status HTTP ${resposta.status}.`);
         }
@@ -376,10 +352,8 @@ async function pesquisarAves(termo) {
             return;
         }
 
-        // Segunda consulta: obtém imagens de até 800 px para evitar miniaturas pixeladas.
         const dadosComplementares = await buscarDadosComplementares(dados.pages);
 
-        // Remove artigos claramente fora do assunto e transforma os demais em objetos Ave.
         const paginasRelevantes = dados.pages.filter(function (pagina) {
             const complemento = dadosComplementares[String(pagina.id)] || {};
             return resultadoPareceSerSobreAve(complemento);
@@ -398,7 +372,6 @@ async function pesquisarAves(termo) {
             return;
         }
 
-        // Cria os cartões dinamicamente e os adiciona ao DOM.
         const cartoes = estadoBusca.resultados.map(function (ave) {
             return ave.criarCartao();
         });
@@ -422,7 +395,6 @@ async function pesquisarAves(termo) {
     }
 }
 
-// EVENTO: quando o formulário é enviado, iniciamos a pesquisa.
 formularioAves.addEventListener("submit", function (event) {
     event.preventDefault();
 

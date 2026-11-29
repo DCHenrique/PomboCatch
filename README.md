@@ -1,56 +1,51 @@
-# PomboCatch — Jogo de Reflexos
+# PomboCatch
 
-**Integrante:** Henrique Dannenberg Cardoso
+**Henrique Dannenberg Cardoso — TSI / IFSUL — DFE3 e DB2**
 
-## Objetivo
+Jogo de reflexos em HTML, CSS e JavaScript, integrado a Java 21, Spring Boot, Spring Data JPA e MariaDB. Inclui CRUD de jogadores, relacionamento 1:N com partidas, salvamento aos 10 pontos, histórico, ranking, exportação JSON e pesquisa de aves na Wikipédia.
 
-O PomboCatch é uma aplicação web que reúne um jogo de reflexos e uma seção complementar para pesquisar aves. No jogo, o usuário tenta clicar no pombo antes que ele mude de posição. Na seção "Conheça as aves", é possível pesquisar termos como pombo, arara e sabiá e visualizar artigos encontrados na Wikipédia.
+## Executar no laboratório
 
-## API utilizada
+1. Tenha **JDK 21**, IntelliJ IDEA e **MariaDB**. Inicie o MariaDB e crie o banco uma única vez, se ainda não existir:
+   ```sql
+   CREATE DATABASE IF NOT EXISTS pombocatch CHARACTER SET utf8mb4;
+   ```
+2. Abra `backend/pombocatch-api/pom.xml` como projeto Maven no IntelliJ e configure o SDK como Java 21. Aguarde o Maven carregar as dependências (precisa de internet na primeira execução).
+3. Na configuração de execução de `PombocatchApiApplication`, em **Environment variables**, informe `DB_USERNAME` e `DB_PASSWORD` conforme o computador. Os padrões são usuário `root` e senha vazia. Para outro host, porta ou banco, informe também `DB_URL` (ex.: `jdbc:mysql://localhost:3306/pombocatch`). O driver MySQL existente foi mantido para a instalação atual do MariaDB. Não salve senhas no repositório.
+4. Execute `PombocatchApiApplication` e acesse **http://localhost:8080**. O Hibernate mantém `ddl-auto=update`, criando/atualizando as tabelas sem configuração de recriação do banco.
 
-**API:** Wikimedia API — Wikipédia em português.
+Não é necessário Live Server, Python ou Apache. Como alternativa ao IntelliJ, na pasta do back-end use `.\mvnw.cmd spring-boot:run` (Windows) ou `./mvnw spring-boot:run` (Linux/macOS).
 
-**Documentação:**
-- Wikimedia REST API: https://www.mediawiki.org/wiki/API:REST_API/Reference
-- MediaWiki Action API: https://www.mediawiki.org/wiki/API:Query
+## Organização e versão DFE3
 
-**Endpoint de pesquisa:**
+- `backend/pombocatch-api/src/main/resources/static/`: única versão integrada do front-end, servida pelo Spring Boot. `api.js` utiliza `/api`, na mesma origem, sem CORS adicional.
+- `backend/pombocatch-api/src/main/java/`: controllers, DTOs, services, repositories, entidades e tratamento de erros.
+- `backend/pombocatch-api/src/main/resources/application.properties`: conexão configurável por `DB_URL`, `DB_USERNAME` e `DB_PASSWORD`.
+- `index.html`, `style.css`, `script.js` e `alvo.png` na raiz: **entrega original e independente de DFE3**, mantida para o GitHub Pages, com a lógica original preservada e comentários simplificados. São mantidos somente para essa publicação; alterações da versão integrada devem ser feitas em `static/`. GitHub Pages não executa Java nem MariaDB.
 
-```text
-https://pt.wikipedia.org/w/rest.php/v1/search/page?q=pombo%20deepcategory%3AAves&limit=12
-```
+## Uso e regras
 
-A pesquisa utiliza `deepcategory:Aves` para restringir os resultados à categoria de aves e suas subcategorias. A aplicação também consulta a Action API do MediaWiki para obter miniaturas maiores (até 800 pixels) e um pequeno resumo dos artigos. Isso evita ampliar as miniaturas pequenas entregues pelo endpoint de pesquisa.
+Cadastre e selecione um jogador antes de iniciar. Aos 10 pontos, o jogo envia pontos, erros e tempo em segundos; a precisão é calculada no back-end. Pausas não contam no tempo e reinícios antes da conclusão não registram partidas. Cada conclusão faz uma única tentativa de envio. Os controles de jogadores ficam bloqueados durante a partida (inclusive pausa) e o salvamento. Espaço inicia/pausa e R reinicia, respeitando o foco em campos e controles.
 
-## Como executar
+O histórico acompanha a seleção e o salvamento. O ranking mostra a melhor partida de cada jogador, ordenada por precisão decrescente, tempo crescente e ID da partida como desempate final; atualiza após salvamento e alterações de cadastro, ou pelo botão de atualização. **Exportar histórico JSON** baixa `partidas.json` do jogador selecionado. Ao excluir um jogador, todas as suas partidas também são excluídas na mesma transação, usando o cascade do JPA.
 
-1. Baixe ou clone o projeto, mantendo `index.html`, `style.css`, `script.js` e `alvo.png` na mesma pasta.
-2. Abra a pasta no Visual Studio Code.
-3. Execute `index.html` com a extensão Live Server. Também é possível iniciar um servidor local executando `python -m http.server 8000` no terminal, dentro da pasta, e acessar `http://localhost:8000`.
-4. Para testar a consulta, digite o nome de uma ave na seção "Conheça as aves" e clique em **Pesquisar**.
+A pesquisa de aves utiliza a Wikimedia REST API e a Action API, com filtro de categoria, imagens e resumo dos artigos. Essa consulta depende de internet; os recursos locais dependem apenas do Spring Boot e do MariaDB.
 
-A pesquisa depende de conexão com a internet. O jogo original funciona independentemente da consulta à Wikipédia. O filtro reduz resultados fora do tema, embora artigos que mencionem aves ainda possam aparecer em alguns casos; por isso, a aplicação também remove resultados claramente associados a filmes, personagens, mitologia e outros assuntos não relacionados.
+| Recurso | Endpoint |
+|---|---|
+| CRUD de jogadores | `/api/jogadores` e `/api/jogadores/{id}` |
+| Registrar/consultar partidas | `/api/jogadores/{id}/partidas` |
+| Ranking | `/api/ranking` |
+| Exportar JSON | `/api/jogadores/{id}/partidas/exportar` |
 
-## Onde estão os requisitos da disciplina
+## Verificação antes da apresentação
 
-| Requisito | Localização | Como foi aplicado |
-|---|---|---|
-| HTML semântico | `index.html`, linhas 11–77 | Uso de `header`, `main`, `section`, `form` e `footer`. |
-| Objetos literais | `script.js`, linhas 204–219 | `CONFIGURACAO_API` guarda configurações; `estadoBusca` guarda o estado da pesquisa. |
-| Classe e método | `script.js`, linhas 229–289 | A classe `Ave` representa cada resultado e possui os métodos `obterLinkWikipedia()` e `criarCartao()`. |
-| Manipulação do DOM | `script.js`, linhas 221–226 e 249–287 | Seleção de elementos, criação de `article`, `h3`, `p`, `img` e `a`, inserção com `append()` e remoção com `remove()`. |
-| Eventos | `script.js`, linhas 435–448 | O evento `submit` captura o envio do formulário. O jogo também possui eventos de clique e teclado na primeira parte do arquivo. |
-| API pública e `fetch()` | `script.js`, linhas 303–332 e 349–433 | A primeira consulta pesquisa artigos de aves; a segunda obtém imagens maiores e resumos. Os dados são transformados em objetos `Ave`. |
-| Assincronismo | `script.js`, funções `buscarDadosComplementares()` e `pesquisarAves()` | Uso de `async` e `await` nas consultas e na leitura das respostas JSON. |
-| Tratamento de erros e feedback | `script.js`, linhas 349–433 | Exibição de carregamento, verificação de respostas HTTP, `try/catch/finally`, mensagem de erro e mensagem de ausência de resultados. |
-| Filtro de resultados | `script.js`, linhas 334–346 e 360–395 | Restringe a pesquisa à categoria de aves e remove resultados claramente relacionados a assuntos não pertinentes. |
-| Imagens em melhor resolução | `script.js`, linhas 301–332 | Consulta a Action API com `pithumbsize=800` para buscar miniaturas maiores. |
-| Atalhos de teclado | `script.js`, linhas 162–196 | Os atalhos Espaço e R não são executados enquanto o foco estiver em campos ou controles interativos. |
-| CSS responsivo | `style.css`, regra `@media (max-width: 560px)` | Ajustes para telas menores. |
-| Separação de arquivos | Pasta do projeto | HTML, CSS e JavaScript ficam em arquivos separados. |
+- Com dados de teste, conferir cadastro, edição, seleção e exclusão de jogadores com e sem partidas; confirmar a exclusão das partidas relacionadas e a atualização da lista, do histórico e do ranking.
+- Concluir uma partida e conferir registro único, precisão, tempo, histórico e ranking com dados reais.
+- Pausar, retomar e reiniciar usando botões e atalhos; conferir bloqueios e ausência de registro de partidas incompletas.
+- Exportar históricos de jogadores distintos, incluindo um sem partidas, e abrir o JSON baixado.
+- Conferir ranking com empates, mensagens com servidor indisponível, layout em tela pequena e pesquisa de aves.
 
-## Observações
+## Requisitos acadêmicos
 
-- Os resultados são artigos da Wikipédia relacionados ao termo pesquisado; a busca não garante que todos os resultados sejam espécies de aves.
-- Nem todos os artigos possuem imagem ou descrição. Quando não há descrição, a aplicação mostra uma mensagem alternativa; quando a imagem não carrega, ela é removida do cartão.
-- O link de cada cartão abre o artigo correspondente na Wikipédia.
+HTML semântico, CSS responsivo, eventos, DOM, objetos literais (`api`, configurações e estado de busca), classe `Ave`, métodos, `fetch`, `async/await` e tratamento de erros estão no front-end. Entidades `Jogador` e `Partida`, relacionamento 1:N, persistência JPA e regras de negócio estão no back-end.

@@ -21,7 +21,7 @@ public class Jogador {
 
     private LocalDateTime dataCadastro;
 
-    @OneToMany(mappedBy = "jogador")
+    @OneToMany(mappedBy = "jogador", cascade = CascadeType.REMOVE)
     private List<Partida> partidas = new ArrayList<>();
 
     public List<Partida> getPartidas() {
