@@ -1,6 +1,7 @@
 package br.edu.ifsul.pombocatch.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.List;
 import java.util.ArrayList;
 import java.time.LocalDateTime;
@@ -21,16 +22,9 @@ public class Jogador {
 
     private LocalDateTime dataCadastro;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "jogador", cascade = CascadeType.REMOVE)
     private List<Partida> partidas = new ArrayList<>();
-
-    public List<Partida> getPartidas() {
-        return partidas;
-    }
-
-    public void setPartidas(List<Partida> partidas) {
-        this.partidas = partidas;
-    }
 
     public Jogador() {
     }
@@ -42,10 +36,6 @@ public class Jogador {
 
     public Long getId() {
         return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public String getNome() {
@@ -68,7 +58,4 @@ public class Jogador {
         return dataCadastro;
     }
 
-    public void setDataCadastro(LocalDateTime dataCadastro) {
-        this.dataCadastro = dataCadastro;
-    }
 }

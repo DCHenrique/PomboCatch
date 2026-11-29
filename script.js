@@ -191,18 +191,11 @@ alvo.addEventListener("keydown", function (event) {
 });
 
 const CONFIGURACAO_API = {
-    urlPesquisa: "https://pt.wikipedia.org/w/rest.php/v1/search/page",
-    urlDetalhes: "https://pt.wikipedia.org/w/api.php",
-    limiteResultados: 12,
-    tamanhoMiniatura: 800,
-    filtroCategoria: "deepcategory:Aves"
+    url: "https://pt.wikipedia.org/w/api.php",
+    limite: 12,
+    filtro: "deepcategory:Aves"
 };
-
-const estadoBusca = {
-    carregando: false,
-    resultados: []
-};
-
+const estadoBusca = { carregando: false, resultados: [] };
 const formularioAves = document.getElementById("form-pesquisa-aves");
 const campoPesquisaAves = document.getElementById("campo-pesquisa-aves");
 const botaoPesquisarAves = document.getElementById("btn-pesquisar-aves");
@@ -210,201 +203,83 @@ const mensagemBusca = document.getElementById("mensagem-busca");
 const listaAves = document.getElementById("lista-aves");
 
 class Ave {
-    constructor(dados, dadosComplementares = {}) {
-        this.titulo = dados.title;
-        this.chave = dados.key;
-        this.descricao = dadosComplementares.extract ||
-            "Não há uma descrição disponível para este artigo.";
-
-        // usa a imagem maior para não ampliar a miniatura da busca
-        this.imagem = dadosComplementares.thumbnail
-            ? dadosComplementares.thumbnail.source
-            : null;
-    }
-
-    obterLinkWikipedia() {
-        return `https://pt.wikipedia.org/wiki/${encodeURIComponent(this.chave)}`;
+    constructor(pagina) {
+        this.titulo = pagina.title;
+        this.descricao = pagina.extract || "Descrição indisponível.";
+        this.imagem = pagina.thumbnail;
     }
 
     criarCartao() {
         const cartao = document.createElement("article");
-        cartao.classList.add("cartao-ave");
-
+        cartao.className = "cartao-ave";
         if (this.imagem) {
             const imagem = document.createElement("img");
-            imagem.src = this.imagem;
-            imagem.alt = `Imagem de ${this.titulo}`;
+            imagem.src = this.imagem.source;
+            imagem.alt = this.titulo;
             imagem.loading = "lazy";
-            imagem.decoding = "async";
-
-            imagem.addEventListener("error", function () {
-                imagem.remove();
-            }, { once: true });
-
+            imagem.addEventListener("error", () => imagem.remove());
             cartao.append(imagem);
         }
-
         const conteudo = document.createElement("div");
-        conteudo.classList.add("conteudo-cartao-ave");
-
+        conteudo.className = "conteudo-cartao-ave";
         const titulo = document.createElement("h3");
         titulo.textContent = this.titulo;
-
         const descricao = document.createElement("p");
         descricao.textContent = this.descricao;
-
         const link = document.createElement("a");
-        link.href = this.obterLinkWikipedia();
+        link.href = `https://pt.wikipedia.org/wiki/${encodeURIComponent(this.titulo)}`;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = "Ler artigo na Wikipédia";
-
         conteudo.append(titulo, descricao, link);
         cartao.append(conteudo);
-
         return cartao;
     }
 }
 
-function mostrarMensagemBusca(texto, tipo = "") {
-    mensagemBusca.textContent = texto;
-    mensagemBusca.className = "mensagem-busca";
-
-    if (tipo) {
-        mensagemBusca.classList.add(tipo);
-    }
-}
-
-async function buscarDadosComplementares(paginas) {
-    if (paginas.length === 0) {
-        return {};
-    }
-
-    const parametros = new URLSearchParams({
-        action: "query",
-        format: "json",
-        origin: "*",
-        pageids: paginas.map(function (pagina) {
-            return pagina.id;
-        }).join("|"),
-        prop: "pageimages|extracts|categories",
-        cllimit: "max",
-        piprop: "thumbnail",
-        pithumbsize: String(CONFIGURACAO_API.tamanhoMiniatura),
-        exintro: "1",
-        explaintext: "1",
-        exsentences: "2"
-    });
-
-    const url = `${CONFIGURACAO_API.urlDetalhes}?${parametros.toString()}`;
-    const resposta = await fetch(url);
-
-    if (!resposta.ok) {
-        throw new Error(`Não foi possível obter as imagens em alta resolução (HTTP ${resposta.status}).`);
-    }
-
-    const dados = await resposta.json();
-
-    return dados.query && dados.query.pages ? dados.query.pages : {};
-}
-
-// o filtro por categoria ainda pode trazer artigos que só mencionam aves
-function resultadoPareceSerSobreAve(dadosComplementares) {
-    const categorias = dadosComplementares.categories || [];
-
-    return categorias.some(function (categoria) {
-        return /\baves?\b/i.test(categoria.title);
-    });
-}
-
 async function pesquisarAves(termo) {
+    if (estadoBusca.carregando) return;
     estadoBusca.carregando = true;
     estadoBusca.resultados = [];
-
-    botaoPesquisarAves.disabled = estadoBusca.carregando;
+    botaoPesquisarAves.disabled = true;
     listaAves.replaceChildren();
-    mostrarMensagemBusca(`Pesquisando aves relacionadas a "${termo}"...`, "carregando");
-
+    mensagemBusca.textContent = "Pesquisando aves...";
     try {
+        // o gerador faz a busca e já traz imagens e resumos na mesma consulta
         const parametros = new URLSearchParams({
-            q: `${termo} ${CONFIGURACAO_API.filtroCategoria}`,
-            limit: String(CONFIGURACAO_API.limiteResultados)
+            action: "query", format: "json", formatversion: "2", origin: "*",
+            generator: "search", gsrsearch: `${termo} ${CONFIGURACAO_API.filtro}`,
+            gsrlimit: CONFIGURACAO_API.limite, prop: "pageimages|extracts",
+            piprop: "thumbnail", pithumbsize: "800", exintro: "1",
+            explaintext: "1", exsentences: "2", exlimit: "max"
         });
-
-        const url = `${CONFIGURACAO_API.urlPesquisa}?${parametros.toString()}`;
-        const resposta = await fetch(url);
-
-        if (!resposta.ok) {
-            throw new Error(`A API respondeu com o status HTTP ${resposta.status}.`);
-        }
-
+        const resposta = await fetch(`${CONFIGURACAO_API.url}?${parametros}`);
+        if (!resposta.ok) throw new Error("Falha ao consultar a Wikipédia.");
         const dados = await resposta.json();
-
-        if (!Array.isArray(dados.pages)) {
-            throw new Error("A resposta da API veio em um formato inesperado.");
+        if (dados.error) throw new Error("A Wikipédia não conseguiu executar a busca.");
+        if (dados.query) {
+            const paginas = dados.query.pages;
+            paginas.sort((a, b) => a.index - b.index);
+            for (const pagina of paginas) {
+                const ave = new Ave(pagina);
+                estadoBusca.resultados.push(ave);
+                listaAves.append(ave.criarCartao());
+            }
         }
-
-        if (dados.pages.length === 0) {
-            mostrarMensagemBusca(
-                `Nenhum artigo de ave encontrado para "${termo}". Tente outro nome.`,
-                "sem-resultados"
-            );
-            return;
-        }
-
-        const dadosComplementares = await buscarDadosComplementares(dados.pages);
-
-        const paginasRelevantes = dados.pages.filter(function (pagina) {
-            const complemento = dadosComplementares[String(pagina.id)] || {};
-            return resultadoPareceSerSobreAve(complemento);
-        });
-
-        estadoBusca.resultados = paginasRelevantes.map(function (pagina) {
-            const complemento = dadosComplementares[String(pagina.id)] || {};
-            return new Ave(pagina, complemento);
-        });
-
-        if (estadoBusca.resultados.length === 0) {
-            mostrarMensagemBusca(
-                `Não encontramos artigos sobre aves para "${termo}". Tente o nome de uma espécie, como pombo ou arara.`,
-                "sem-resultados"
-            );
-            return;
-        }
-
-        const cartoes = estadoBusca.resultados.map(function (ave) {
-            return ave.criarCartao();
-        });
-
-        listaAves.append(...cartoes);
-
-        const quantidade = estadoBusca.resultados.length;
-        mostrarMensagemBusca(
-            `${quantidade} resultado(s) relacionado(s) a aves para "${termo}".`,
-            "sucesso"
-        );
+        mensagemBusca.textContent = estadoBusca.resultados.length
+            ? `${estadoBusca.resultados.length} resultado(s) sobre aves.`
+            : "Nenhuma ave encontrada. Tente outro nome.";
     } catch (erro) {
-        console.error("Erro ao pesquisar aves:", erro);
-        mostrarMensagemBusca(
-            "Não foi possível consultar a Wikipédia. Verifique sua conexão e tente novamente.",
-            "erro"
-        );
+        mensagemBusca.textContent = "Não foi possível consultar a Wikipédia. Verifique a conexão e tente novamente.";
     } finally {
         estadoBusca.carregando = false;
-        botaoPesquisarAves.disabled = estadoBusca.carregando;
+        botaoPesquisarAves.disabled = false;
     }
 }
 
-formularioAves.addEventListener("submit", function (event) {
-    event.preventDefault();
-
+formularioAves.addEventListener("submit", function (evento) {
+    evento.preventDefault();
     const termo = campoPesquisaAves.value.trim();
-
-    if (termo.length === 0) {
-        mostrarMensagemBusca("Digite o nome de uma ave antes de pesquisar.", "erro");
-        campoPesquisaAves.focus();
-        return;
-    }
-
-    pesquisarAves(termo);
+    if (termo) pesquisarAves(termo);
+    else mensagemBusca.textContent = "Digite o nome de uma ave.";
 });

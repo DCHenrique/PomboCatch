@@ -177,22 +177,6 @@ body {
     color: #555;
 }
 
-.mensagem-busca.carregando {
-    color: #0756a6;
-}
-
-.mensagem-busca.erro {
-    color: #b42318;
-}
-
-.mensagem-busca.sucesso {
-    color: #16713b;
-}
-
-.mensagem-busca.sem-resultados {
-    color: #8a5a00;
-}
-
 .lista-aves {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -232,12 +216,6 @@ body {
 
 .conteudo-cartao-ave h3 {
     margin: 0 0 8px;
-}
-
-.conteudo-cartao-ave p {
-    margin: 0 0 14px;
-    color: #555;
-    line-height: 1.45;
 }
 
 .conteudo-cartao-ave a {
