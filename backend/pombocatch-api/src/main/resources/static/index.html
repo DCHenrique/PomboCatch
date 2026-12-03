@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="PomboCatch: um jogo de reflexos e uma área para conhecer aves.">
+    <title>PomboCatch - Jogo de Reflexos</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="api.js" defer></script>
+    <script src="jogadores.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+    <header class="cabecalho">
+        <h1>PomboCatch</h1>
+        <p>Teste seus reflexos e conheça diferentes espécies de aves.</p>
+    </header>
+
+    <main class="conteudo-principal">
+        <section class="secao-jogadores">
+            <h2>Jogadores</h2>
+
+            <label for="select-jogador">Jogador atual</label>
+
+            <select id="select-jogador">
+                <option value="">Selecione um jogador</option>
+            </select>
+
+            <form id="form-jogador">
+                <input type="text" id="nome-jogador" aria-label="Nome do jogador" placeholder="Nome" maxlength="100" required>
+
+                <input type="email" id="email-jogador" aria-label="E-mail do jogador" placeholder="E-mail" maxlength="150" required>
+
+                <div class="controles-jogo">
+                    <button class="botao" type="submit">Cadastrar</button>
+
+                    <button class="botao" id="btn-editar-jogador" type="button">Atualizar</button>
+
+                    <button class="botao" id="btn-excluir-jogador" type="button">Excluir</button>
+
+                    <button class="botao" id="btn-limpar-jogador" type="button">Limpar</button>
+                </div>
+            </form>
+
+            <p id="mensagem-jogador" role="status"></p>
+        </section>
+        <section class="secao-jogo" aria-labelledby="titulo-jogo">
+            <h2 id="titulo-jogo">Pegue o pombo!</h2>
+            <h3 id="tempo-tela">Tempo: 0.0s</h3>
+
+            <div class="placar-container">
+                <h2 id="placar">Pontos: 0 / 0</h2>
+                <h2 id="placar-erros">Erros: 0</h2>
+            </div>
+
+            <div class="controles-jogo">
+                <button class="botao" id="btn-start" type="button">Iniciar (Espaço)</button>
+                <button class="botao" id="btn-pause" type="button">Pausar (Espaço)</button>
+                <button class="botao" id="btn-reset" type="button">Resetar (R)</button>
+            </div>
+
+            <p id="mensagem-partida" role="status"></p>
+
+            <div id="caixa" aria-label="Área do jogo. Clique no pombo para marcar pontos.">
+                <div id="alvo" role="button" aria-label="Pombo: clique para marcar um ponto" tabindex="0"></div>
+            </div>
+
+            <div id="resultado" aria-live="polite">
+                <h2>FIM!</h2>
+                <p id="res-tempo">Tempo Total: --</p>
+                <p id="res-erros">Total de Erros: --</p>
+                <p id="res-precisao">Precisão: --</p>
+            </div>
+        </section>
+
+        <section class="secao-historico" aria-labelledby="titulo-historico">
+            <h2 id="titulo-historico">Histórico de partidas</h2>
+            <p id="mensagem-historico" role="status"></p>
+            <button class="botao" id="btn-exportar-json" type="button" disabled>Exportar histórico JSON</button>
+            <div class="tabela-container">
+                <table>
+                    <caption>Partidas concluídas do jogador selecionado</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Data e horário</th>
+                            <th scope="col">Pontos</th>
+                            <th scope="col">Erros</th>
+                            <th scope="col">Tempo total</th>
+                            <th scope="col">Precisão</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historico-partidas"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="secao-historico" aria-labelledby="titulo-ranking">
+            <h2 id="titulo-ranking">Ranking</h2>
+            <p>Melhor partida de cada jogador: maior precisão e, em caso de empate, menor tempo.</p>
+            <button class="botao" id="btn-atualizar-ranking" type="button">Atualizar ranking</button>
+            <p id="mensagem-ranking" role="status"></p>
+            <div class="tabela-container">
+                <table>
+                    <caption>Classificação geral dos jogadores</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Posição</th>
+                            <th scope="col">Jogador</th>
+                            <th scope="col">Pontos</th>
+                            <th scope="col">Erros</th>
+                            <th scope="col">Tempo total</th>
+                            <th scope="col">Precisão</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ranking-partidas"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="secao-aves" aria-labelledby="titulo-aves">
+            <div class="cabecalho-secao-aves">
+                <h2 id="titulo-aves">Conheça as aves</h2>
+                <p>Pesquise uma ave e veja informações encontradas na Wikipédia.</p>
+            </div>
+
+            <form id="form-pesquisa-aves" class="form-pesquisa-aves">
+                <label for="campo-pesquisa-aves">Nome da ave</label>
+                <div class="linha-pesquisa">
+                    <input id="campo-pesquisa-aves" name="ave" type="search" placeholder="Ex.: pombo, arara, sabiá..."
+                        autocomplete="off" required>
+                    <button class="botao" id="btn-pesquisar-aves" type="submit">Pesquisar</button>
+                </div>
+            </form>
+
+            <p id="mensagem-busca" class="mensagem-busca" role="status" aria-live="polite">
+                Digite o nome de uma ave para começar a pesquisa.
+            </p>
+
+            <div id="lista-aves" class="lista-aves" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <footer class="rodape">
+        <p>As informações da seção de aves são consultadas na Wikipédia.</p>
+    </footer>
+</body>
+
+</html>

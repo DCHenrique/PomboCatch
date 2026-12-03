@@ -62,7 +62,7 @@ O ranking ordena por maior precisão, menor tempo e ID da partida como desempate
 
 ### API pública
 
-A pesquisa usa a **MediaWiki Action API da Wikipédia em português**, pública e gratuita: `https://pt.wikipedia.org/w/api.php`. Uma consulta com `generator=search` e `prop=pageimages|extracts` busca resultados, imagens e resumos. O filtro `deepcategory:Aves` restringe a busca ao tema; a classificação da Wikipédia pode incluir artigos que apenas mencionam aves. A consulta depende de internet.
+A pesquisa usa a **MediaWiki Action API da Wikipédia em português**, pública e gratuita: `https://pt.wikipedia.org/w/api.php`. Uma consulta com `generator=search` e `prop=pageimages|extracts` busca resultados, imagens e resumos. A busca combina `intitle:"termo"`, `deepcategory:Aves` e `hastemplate:"Info/Taxonomia"` no espaço principal: exige correspondência no título (incluindo redirecionamentos indexados), categoria de aves e infocaixa taxonômica. `Info/Taxonomia` também é usada por outros seres vivos, por isso é combinada com a categoria. São exibidos até 12 resultados, sem completar a lista com uma busca mais ampla. A consulta depende de internet.
 
 Documentação: [busca](https://www.mediawiki.org/wiki/API:Search), [geradores](https://www.mediawiki.org/wiki/API:Query#Generators), [imagens](https://www.mediawiki.org/wiki/Extension:PageImages), [resumos](https://www.mediawiki.org/wiki/Extension:TextExtracts).
 

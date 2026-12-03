@@ -193,7 +193,7 @@ alvo.addEventListener("keydown", function (event) {
 const CONFIGURACAO_API = {
     url: "https://pt.wikipedia.org/w/api.php",
     limite: 12,
-    filtro: "deepcategory:Aves"
+    filtro: 'deepcategory:Aves hastemplate:"Info/Taxonomia"'
 };
 const estadoBusca = { carregando: false, resultados: [] };
 const formularioAves = document.getElementById("form-pesquisa-aves");
@@ -245,10 +245,11 @@ async function pesquisarAves(termo) {
     listaAves.replaceChildren();
     mensagemBusca.textContent = "Pesquisando aves...";
     try {
-        // o gerador faz a busca e já traz imagens e resumos na mesma consulta
+        // título + taxonomia evitam menções soltas; imagens e resumos vêm na mesma consulta
         const parametros = new URLSearchParams({
             action: "query", format: "json", formatversion: "2", origin: "*",
-            generator: "search", gsrsearch: `${termo} ${CONFIGURACAO_API.filtro}`,
+            generator: "search", gsrnamespace: "0",
+            gsrsearch: `intitle:"${termo.replace(/["\\]/g, " ")}" ${CONFIGURACAO_API.filtro}`,
             gsrlimit: CONFIGURACAO_API.limite, prop: "pageimages|extracts",
             piprop: "thumbnail", pithumbsize: "800", exintro: "1",
             explaintext: "1", exsentences: "2", exlimit: "max"
