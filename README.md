@@ -6,7 +6,7 @@
 
 Jogo de reflexos em que o jogador precisa acertar o pombo 10 vezes. O projeto também permite pesquisar aves na Wikipédia e guardar resultados em MariaDB.
 
-Tecnologias: HTML, CSS, JavaScript, Java 21, Spring Boot, Spring Data JPA e MariaDB. Sem frameworks no front-end e sem dependências adicionais para o debloat.
+Tecnologias: HTML, CSS, JavaScript, Java 21, Spring Boot, Spring Data JPA e MariaDB.
 
 ## Executar
 
