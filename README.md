@@ -98,9 +98,3 @@ Os caminhos abaixo são relativos a `backend/pombocatch-api/`, salvo a versão i
 | DB2 | exportação JSON | `PartidaController.exportar` e botão `btn-exportar-json` em `jogadores.js` |
 
 Na tabela, `static/` abrevia `src/main/resources/static/` e os pacotes Java ficam em `src/main/java/br/edu/ifsul/pombocatch/`. A raiz preserva os mesmos objetos e classe da pesquisa de DFE3 em seu `script.js`. Não foi encontrado enunciado oficial de DB2 adicional nos arquivos fornecidos.
-
-## Validação e limites
-
-Foram executados testes de HTTP e navegador real com um banco MariaDB separado, `pombocatch_debloat_teste_20261129`, para preservar os registros do banco principal. Foram conferidos CRUD, cascade, validações, proteção de campos do servidor, salvamento, histórico, ranking com desempates, exportação, controles do jogo e busca real na Wikipédia. Cada execução de teste deve usar seu próprio banco isolado; não use o banco da apresentação para testes de escrita.
-
-A interface impede envios repetidos da mesma conclusão na página, mas não há repetição automática nem garantia de idempotência entre clientes. Se a conexão cair durante o envio, confira o histórico antes de concluir se houve salvamento. Isso mantém o projeto local simples. Antes da apresentação, confira visualmente o layout no monitor/celular e o download pelo navegador utilizado no laboratório.
