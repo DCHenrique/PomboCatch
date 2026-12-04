@@ -23,7 +23,6 @@ Tecnologias: HTML, CSS, JavaScript, Java 21, Spring Boot, Spring Data JPA e Mari
    | `DB_USERNAME` | `root` |
    | `DB_PASSWORD` | senha vazia |
 
-   O driver MySQL existente foi mantido para conectar ao MariaDB atual. Não coloque senhas pessoais nos arquivos do projeto.
 4. Execute `PombocatchApiApplication` e abra **http://localhost:8080**. Se houver uma execução anterior usando a porta, encerre-a antes de iniciar a nova.
 
 O Spring Boot serve o front-end de `src/main/resources/static/` e a API na mesma origem. Não precisa de outro servidor. O Hibernate mantém `ddl-auto=update`; não há recriação automática do banco. Para executar pelo terminal do back-end: `.\mvnw.cmd spring-boot:run` no Windows ou `./mvnw spring-boot:run` no Linux/macOS. A primeira execução do Maven precisa de internet.
